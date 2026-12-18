@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hollow-engine"
+version = "0.1.0"
+description = "Animated terminal scenes and timed narration for Python text adventures"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "betnbd"}]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/betnbd/hollow-engine"
+
+[tool.setuptools]
+packages = ["hollow_engine"]
