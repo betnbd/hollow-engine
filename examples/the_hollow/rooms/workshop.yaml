@@ -1,0 +1,63 @@
+id: workshop
+name: The Keeper's Room
+environment: {time: indoors, wind: still}
+discovery:
+  - text: The fire is young. There is only one chair.
+    reveal: [shelf, hearth, seat]
+  - text: An oil lantern stands beside an open ledger.
+    reveal: [desk, lantern, ledger]
+  - text: Stone steps lead down. The porch is south.
+    reveal: [steps]
+scene:
+  - {type: wall, lit: true}
+  - {type: bookshelf, id: shelf, position: [15, 81]}
+  - {type: fireplace, id: hearth, position: [84, 82], lit: true}
+  - {type: stairs, id: steps, position: [32, 84], min_width: 99}
+  - {type: chair, id: seat, position: [66, 91], min_width: 85}
+  - {type: table, id: desk, position: [49, 98]}
+  - {type: lantern, object: lantern, position: [49, 98], offset: [-7, -6]}
+  - {type: book, id: ledger, position: [49, 98], offset: [5, -6], open: true}
+objects:
+  lantern:
+    name: oil lantern
+    aliases: [lamp, lantern, light]
+    description: The oil is fresh. A flint wheel nestles under the handle.
+    portable: true
+    lit: false
+  ledger:
+    name: ledger
+    aliases: [book, journal, log, page, writing]
+    description: The ink is wet. You recognize your handwriting.
+    actions:
+      read:
+        text:
+          - '"The lake keeps a copy of every sound."'
+          - '"Take a light below. Speak into the shell."'
+          - A drop of ink falls from the nib of your pen.
+  fire:
+    aliases: [fireplace, hearth, flames]
+    description: Fresh pine cones crackle in the iron grate.
+  shelves:
+    aliases: [bookshelf, shelf, books]
+    description: Every volume is a ledger. Each spine bears a date yet to come.
+  table:
+    aliases: [chair, desk]
+    description: A single place is set, the cup still warm.
+exits:
+  south: {to: porch, aliases: [out, door]}
+  down:
+    to: cellar
+    aliases: [steps, stairs, cellar]
+    when: [has lantern, lit lantern]
+    blocked: The steps disappear into the dark. You need a light in hand.
+actions:
+  listen: Through a crack in the floor comes the sound of waves.
+  look:
+    - when: has lantern
+      text: The ledger rests on the table. Steps lead down. The porch is south.
+hint:
+  - when: not has lantern
+    text: Read the ledger and take the oil lantern.
+  - when: not lit lantern
+    text: Light the lantern.
+  - text: Go down the steps.

@@ -1,0 +1,42 @@
+name: The Inlet
+environment: {time: dawn, wind: gentle}
+
+# Reveal each group as its sentence starts. A layer's ID defaults to its type.
+discovery:
+  - text: Gulls wheel above the inlet. A ship waits offshore.
+    reveal: [sun, hills, river, birds]
+  - text: A bridge leads east to the old signal tower.
+    reveal: [bridge, tower]
+  - text: Someone has left a burning lantern under the oak.
+    reveal: [lantern]
+
+scene:
+  - {type: sun, position: [33, 16]}
+  - hills
+  - {type: castle, id: tower, position: [80, 62], lit: signal}
+  - {type: river, position: [54, 56]}
+  - {type: bridge, position: [53, 84]}
+  - {type: oak, position: [12, 90]}
+  - {type: lantern, position: [23, 92], object: lantern}
+  - {type: birds, count: 5}
+objects:
+  lantern:
+    name: copper lantern
+    aliases: [lamp]
+    description: A steady flame behind salt-stained glass.
+    portable: true
+    lit: true
+  bridge:
+    description: The bridge takes you east to the signal tower.
+exits:
+  east: {to: tower, aliases: [bridge, across bridge]}
+hint:
+  - when: has lantern
+    text: Go east across the bridge.
+  - text: Take the lantern.
+actions:
+  look:
+    - when: signal
+      text: Smoke drifts over the bridge. The ship has reached safe water.
+    - when: not here lantern
+      text: The oak shades the inlet. The bridge leads east to the tower.

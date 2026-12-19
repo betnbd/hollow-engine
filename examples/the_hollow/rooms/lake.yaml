@@ -1,0 +1,84 @@
+id: lake
+name: The Underground Lake
+environment: {time: underground, wind: still}
+discovery:
+  - text: Blue light wells up from the lake under an empty boat.
+    reveal: [shore, lake, boat]
+  - text: Two notes cross the water. Then a small voice.
+    reveal: [lights]
+  - text: '"Is anybody there?" It is your voice, years younger.'
+    reveal: [glass]
+scene:
+  - {type: cavern, id: shore, lit: true}
+  - {type: lake, position: [50, 58], lit: true}
+  - {type: boat, position: [54, 74]}
+  - {type: crystal, id: glass, position: [15, 76], lit: true}
+  - {type: crystal, id: shards, position: [89, 89], lit: true}
+  - {type: motes, id: lights, count: 21}
+  - {type: cottage, position: [72, 54], lit: true, when: sent}
+  - {type: fireflies, position: [62, 57], count: 16, when: sent}
+  - {type: bats, count: 3, when: not sent}
+objects:
+  water:
+    aliases: [lake, light, sparks]
+    description: The stars below your feet move in slow spirals.
+  boat:
+    aliases: [line, skiff]
+    description: The boat rocks with each syllable. No oars.
+  voice:
+    aliases: [child, echo, myself]
+    description: A voice you thought you had forgotten.
+exits:
+  west: {to: cellar, aliases: [out, passage, tunnel]}
+actions:
+  answer: &speak
+    - when: sent
+      text: This time the answer is laughter. You can stay a little longer.
+    - when: has shell
+      set: sent
+      end: true
+      beats: [0, 0.8, 1.8, 3]
+      text:
+        - 'Into the shell you whisper, "You made it."'
+        - A window opens in the dark across the lake.
+        - You remember standing in the grass and hearing it.
+        - The Hollow  /  The End
+    - text: Your voice falls flat. What did the ledger say to speak into?
+  reply: *speak
+  speak: *speak
+  talk: *speak
+  use:
+    - when: [target shell, has shell, not sent]
+      set: sent
+      end: true
+      text:
+        - 'Into the shell you whisper, "You made it."'
+        - A window opens in the dark across the lake.
+        - You remember standing in the grass and hearing it.
+        - The Hollow  /  The End
+  sing:
+    - when: sent
+      text: The boat rocks in time.
+    - when: has shell
+      end: true
+      set: sent
+      beats: [0, 0.8, 1.8, 3]
+      text:
+        - You sing the old tune into the shell.
+        - A child's voice joins you, just one beat behind.
+        - Across the water a window opens. You sing on.
+        - The Hollow  /  The End
+    - text: Your song needs a vessel.
+  listen:
+    - when: sent
+      text: A child's footsteps in the grass. A cottage door easing open.
+    - text: '"Is anybody there?" The question hangs in the air.'
+  look:
+    - when: sent
+      text: The cottage shines on the far shore. The passage west leads back.
+hint:
+  - when: sent
+    text: The story is complete. Explore, or type REPLAY or QUIT.
+  - when: has shell
+    text: Answer the voice, or sing into the shell.
+  - text: Go west. Look inside the cedar chest.

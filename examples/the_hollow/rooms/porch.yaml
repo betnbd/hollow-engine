@@ -1,0 +1,61 @@
+id: porch
+name: The Porch
+environment: {time: dusk, wind: gentle, weather: rain}
+discovery:
+  - text: Rain drums against the cottage roof.
+    reveal: [wall, window]
+  - text: Your singing stops on the far side of an oak door.
+    reveal: [door]
+  - text: Something glints on the sill. The clearing lies south.
+    reveal: [key]
+scene:
+  - {type: wall, lit: true}
+  - {type: window, position: [23, 57]}
+  - {type: door, position: [60, 86], object: door}
+  - {type: key, position: [23, 57], offset: [0, -1], object: key}
+  - {type: bush, position: lower_left}
+  - {type: bush, position: lower_right, id: hedge}
+  - {type: rain, density: sparse}
+objects:
+  door:
+    name: oak door
+    aliases: [door, cottage, lock]
+    description: Two fine grooves spiral out from the keyhole.
+    locked: true
+    key: key
+    actions:
+      knock: Two knocks answer yours, perfectly in time.
+  key:
+    name: brass key
+    aliases: [key, glint]
+    portable: true
+    description: A brass key with twin teeth and a blue thread.
+  window:
+    aliases: [sill, windowsill]
+    actions:
+      examine:
+        - when: here key
+          text: A brass key lies in the dust on the sill.
+        - text: Rings of steam spread across the glass like ripples on water.
+exits:
+  south: {to: clearing, aliases: [out, field]}
+  north:
+    to: workshop
+    aliases: [in, cottage, door, house]
+    when: open door
+    blocked: The oak door bars the way. Examine it.
+actions:
+  listen: "Through the door, the sound of a pen scratching."
+  look:
+    - when: open door
+      text: The cottage stands open to the north. The path south leads to the bell.
+    - when: not here key
+      text: The door is north. Rain has washed the dust from the empty sill.
+hint:
+  - when: open door
+    text: Go north or enter the cottage.
+  - when: not locked door
+    text: Open the door.
+  - when: has key
+    text: Unlock the door with the key.
+  - text: Examine the sill and take the brass key.

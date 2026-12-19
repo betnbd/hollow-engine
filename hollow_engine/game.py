@@ -105,6 +105,11 @@ class Game:
             self.restart(now)
             return True
         self.skip(now)
+        self.handle(cmd, now)
+        return True
+
+    def handle(self, cmd, now):
+        """Dispatch a normalized command after the session controls."""
         room = self.room
         if cmd in room.actions:
             room.actions[cmd](self, cmd, now)
@@ -125,7 +130,6 @@ class Game:
             )
         else:
             self.say("Try HELP for available commands.")
-        return True
 
     def art(self, width, height, now):
         if self.room.draw is None:

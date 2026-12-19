@@ -1,0 +1,72 @@
+name: The Signal Tower
+environment: {time: dawn, wind: strong}
+description:
+  - An unlit beacon overlooks the channel.
+  - Beyond the rocks, a little ship flies a distress flag.
+  - The bridge back to the inlet lies west.
+scene:
+  - {type: sun, position: upper_right}
+  - clouds
+  - {type: lake, position: [50, 53]}
+  - {type: boat, position: [75, 66], animated: false}
+  - type: sprite
+    id: pennant
+    when: not signal
+    position: [75, 66]
+    offset: [2, -3]
+    ink: "ff7259"
+    palette: {"|": "d3a572"}
+    fps: 2
+    frames:
+      - |-
+        |~~>
+        |
+        |
+      - |-
+        |--~
+        |
+        |
+      - |-
+        |-._
+        |
+        |
+  - {type: ruins, position: [28, 87]}
+  - type: sprite
+    id: brazier
+    ink: "cc845e"
+    position: [28, 87]
+    offset: [-6, -7]
+    frames: |-
+      \=======/
+       \_____/
+          |
+        --+--
+  - {type: flame, position: [28, 87], offset: [-6, -10], when: signal}
+  - {type: smoke, position: [28, 87], offset: [-6, -12], when: signal}
+
+objects:
+  beacon:
+    aliases: [fire, brazier]
+    description: Dry kindling, ready for a spark.
+    actions:
+      light:
+        - when: signal
+          text: The beacon is burning brightly.
+        - when: not has lantern
+          text: You need a flame. Someone left a lantern by the bridge.
+        - when: not lit lantern
+          text: Light your lantern first.
+        - set: signal
+          end: true
+          beats: [0, 1, 2]
+          text:
+            - The kindling catches. A column of smoke rises.
+            - The ship turns away from the rocks, safe at last.
+            - The End
+exits:
+  west: inlet
+hint: Bring a burning lantern from the inlet and light the beacon.
+actions:
+  look:
+    - when: signal
+      text: The channel is clear. Smoke drifts west toward the bridge.

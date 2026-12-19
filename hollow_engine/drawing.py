@@ -37,7 +37,29 @@ def backdrop(level):
     return ansi((0, 0, 0) if level == 1 else NIGHT, True)
 
 
+class EncodedRow(str):
+    """An ANSI string that retains cell boundaries for incremental drawing."""
+
+    __slots__ = ("cells", "left")
+
+    def __new__(cls, text, cells, left=0):
+        row = super().__new__(cls, text)
+        row.cells = cells
+        row.left = left
+        return row
+
+    def indented(self, left):
+        if not left:
+            return self
+        return EncodedRow(" " * left + self, self.cells, left)
+
+
 def encode(cells):
+    cells = tuple(cells)
+    return EncodedRow(encode_run(cells), cells)
+
+
+def encode_run(cells):
     out = []
     fg = bg = None
     for symbol, ink, paper in cells:

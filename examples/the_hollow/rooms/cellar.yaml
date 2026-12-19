@@ -1,0 +1,88 @@
+id: cellar
+name: The Forgotten Cellar
+environment: {time: underground, wind: still}
+discovery:
+  - text: The steps end where the house gives way to stone.
+    reveal: [vault, steps, spider]
+  - text: Salt has bloomed on the lid of a cedar chest.
+    reveal: [chest]
+  - text: A draft comes from the east. The stairs lead up.
+    reveal: [mist]
+scene:
+  - {type: cavern, id: vault}
+  - {type: stairs, id: steps, position: [18, 80], when: lit lantern}
+  - {type: spider, position: [80, 37]}
+  - {type: chest, object: chest, position: [52, 84], when: lit lantern}
+  # The shell is original artwork supplied by this game.
+  - type: sprite
+    id: shell
+    object: shell
+    when: open chest
+    position: [52, 84]
+    offset: [0, -3]
+    ink: "fbe6c7"
+    palette: {"*": "9de6e3", "+": "dfa087"}
+    frames: |2-
+       .-.
+      (@ *>
+       '-'
+    pixels: |2-
+       ***
+      **.++
+      *.++.
+      .+*..
+       +++
+  - {type: lantern, position: [83, 94], object: lantern}
+  - {type: lantern, id: carried, position: [83, 94], when: has lantern, lit: lit lantern}
+  - {type: fog, id: mist, density: sparse}
+  - {type: crystal, when: found_glass, lit: true, position: [29, 93]}
+objects:
+  chest:
+    name: cedar chest
+    aliases: [chest, box, lid]
+    container: true
+    description: Two brass hinges. No lock.
+    when: lit lantern
+  shell:
+    name: spiral shell
+    aliases: [shell, conch]
+    portable: true
+    inside: chest
+    description:
+      - A spiral shell with two notches in the lip.
+      - Somewhere inside it a child holds their breath.
+    actions:
+      listen: The wind in the shell sounds like a bell under water.
+  wall:
+    aliases: [stone, walls, salt, rock, stones, crystals]
+    actions:
+      examine: &glass
+        - when: found_glass
+          text: A chip of blue glass pulses with your heartbeat.
+        - when: lit lantern
+          set: found_glass
+          text: Beneath a crust of salt, blue glass pulses with your heartbeat.
+        - text: You run a hand over cold stone.
+      search: *glass
+exits:
+  up: {to: workshop, aliases: [stairs, steps]}
+  east:
+    to: lake
+    aliases: [draft, water, passage, tunnel]
+    when: [has lantern, lit lantern]
+    blocked: The floor drops away here. Bring a lit lantern.
+actions:
+  listen: A trickle of water. Then two notes, faint and very far apart.
+  look:
+    - when: not lit lantern
+      text: You feel the stair rail. Light the lantern or go up.
+    - when: open chest
+      text: The cedar chest stands open. There is a passage east and a stair up.
+hint:
+  - when: not lit lantern
+    text: Light the lantern to see the cellar.
+  - when: has shell
+    text: Follow the draft east.
+  - when: open chest
+    text: Take the shell from the chest.
+  - text: Open the cedar chest.

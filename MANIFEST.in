@@ -1,0 +1,4 @@
+include hollow.py
+recursive-include examples *.py *.yaml
+recursive-include docs *.md *.gif *.png
+recursive-include tests *.py

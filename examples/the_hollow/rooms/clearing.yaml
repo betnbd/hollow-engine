@@ -1,0 +1,120 @@
+id: clearing
+name: Forest Clearing
+environment: {time: night, wind: gentle, weather: clear}
+duration: 4.3
+discovery:
+  - at: 0
+    text: Moonrise. The pines part around a clearing.
+    reveal: [stars, moon, mountains, trees, grass]
+  - at: 1.4
+    text: Across the hollow, a cottage stands dark.
+    reveal: [cottage]
+  - at: 2.25
+    text: A brass bell hangs here, its cord within reach.
+    reveal: [bell, fireflies]
+
+scene:
+  - stars
+  - moon
+  - {type: clouds, animated: false, min_detail: 3, max_detail: 3, min_height: 18}
+  - {type: clouds, id: high_clouds, animated: false, min_detail: 4}
+  - {type: mountains, min_detail: 3}
+  - {type: pine_forest, id: trees}
+  - {type: cottage, lit: answered}
+  - {type: smoke, when: answered}
+  - {type: grass, animated: true}
+  - {type: path, when: answered, lit: true}
+  - {type: flowers, min_detail: 3, max_detail: 4, min_height: 16}
+  - {type: flowers, id: wildflowers, min_detail: 5}
+  - {type: brass_bell, id: bell, interactive: true}
+  - {type: fireflies, delay: 1.25}
+
+exits:
+  north:
+    to: porch
+    aliases: [cottage, house, door, path, in]
+    when: answered
+    blocked:
+      - No path leads up to the cottage.
+      - Perhaps you can call someone with the bell.
+
+actions:
+  listen: &listen
+    - when: answered
+      text:
+        - Your voice is humming inside the cottage.
+        - You know the tune.
+    - when: echoed
+      text:
+        - You count the answering notes again. One, two.
+        - Perhaps you should ring twice, too.
+    - text:
+        - The cord taps against the post in the wind.
+        - Somewhere a floorboard creaks.
+  wait: *listen
+  look:
+    - when: answered
+      text: &answer
+        - Two notes cross the hollow. A window fills with light.
+        - Fireflies mark a path through the grass.
+        - 'From the cottage, your own voice calls, "You made it."'
+
+objects:
+  bell:
+    name: brass bell
+    aliases: [bell, cord, rope, clapper, post, echo, old bell, old brass bell]
+    description:
+      - Two tally marks cut through the green on the brass.
+      - The cord is worn smooth where a hand would pull it.
+    actions:
+      ring: &ring
+        - when: answered
+          animate: bell
+          text:
+            - This time the voice laughs.
+            - '"I heard you the first time."'
+        - when: twice
+          animate: bell
+          set: answered
+          delay: 1.12
+          pending: &pending The brass swings out over the grass...
+          beats: [0, 0.45, 1.1]
+          text: *answer
+        - when: echoed
+          animate: bell
+          set: answered
+          delay: 0.64
+          pending: *pending
+          beats: [0, 0.45, 1.1]
+          text:
+            - The second note lights a window across the hollow.
+            - Fireflies mark a path through the grass.
+            - 'From the cottage, your own voice calls, "You made it."'
+        - animate: bell
+          set: echoed
+          beats: [0, 0.65, 1.24]
+          text:
+            - A low note rolls into the trees.
+            - From the dark cottage comes an answer.
+            - Two quick chimes. Then silence.
+      pull: *ring
+      use: *ring
+      answer: *ring
+      reply: *ring
+  cottage:
+    aliases: [house, door, window, path]
+    actions:
+      examine:
+        - when: answered
+          text: The path leads north to the cottage door.
+        - text: No path leads to the cottage. A bell cord sways in the breeze.
+  pines:
+    aliases: [trees, grass, moon, fireflies]
+    description: Fireflies wink in the grass. A breeze stirs the pines.
+
+hint:
+  - when: answered
+    text: Follow the path north.
+  - when: echoed
+    text: Ring the bell again to answer the two notes.
+  - text: Examine the bell. How many marks do you count?

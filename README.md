@@ -1,83 +1,91 @@
 # Hollow Engine
 
-Build animated text adventures in a terminal with Python. A room can draw itself as its description appears, keep moving while the player thinks, and react to a typed command.
+Build a text adventure that draws itself as you read. Describe rooms in YAML, give objects a few rules, and watch a bell swing or a dark cottage light up while the prompt stays ready for your next command.
 
-![The Hollow opening in three styles. A bell swings, a cottage lights up, and a path appears.](docs/demo.gif)
+![A brass bell swings in a pine clearing, a window lights up and fireflies mark the way. The camera stays fixed as the style changes.](docs/demo.gif)
 
-*The Hollow* is the reference scene. The animation above shows the same clearing at levels 3, 4 and 5.
+*The Hollow* starts here. The five-room adventure has two endings. [Its opening](examples/the_hollow/rooms/clearing.yaml) uses the same assets and rules available to every game.
 
-## Run the examples
+## Play in a minute
 
-Use Python 3.10+ on Linux or another POSIX system with a UTF-8 terminal. The engine has no runtime dependencies beyond the standard library. Allow at least 60 columns and 20 rows. Try 100 by 32 in a true-color terminal.
+Download [the-hollow.pyz](https://github.com/betnbd/hollow-engine/releases/latest/download/the-hollow.pyz) or [low-tide.pyz](https://github.com/betnbd/hollow-engine/releases/latest/download/low-tide.pyz). Each game is a single file. Run it with Python 3.10+ on Linux or macOS in a UTF-8 terminal.
+
+```sh
+python3 the-hollow.pyz --detail 4
+```
+
+Try `examine bell`, `pull the cord` and `listen`. Type `hint` if you get stuck. Use **Space** to skip a discovery or page through long replies. Arrow keys edit and recall commands.
+
+| Press | Style | What you see |
+| --- | --- | --- |
+| 1 | Mono | White ASCII on black |
+| 2 | Ink | Sparse colored line art |
+| 3 | Etching | Detailed ASCII, moving grass and fireflies |
+| 4 | Twilight | Lettered objects over a shaded sky with pools of light |
+| 5 | Moonlight | Animated pixel art using two vertical color samples per cell |
+
+Switch styles at an empty prompt or type `detail 5`. The camera and game state stay put. A true-color terminal such as Ghostty at 100 × 32 works well. The minimum is 60 × 20. Pass `--text` for an immediate plain-text transcript, including with redirected input.
+
+| Purpose | What to type |
+| --- | --- |
+| Explore | `look`, `things`, `examine window`, `listen`, `exits`, `north`, `go back` |
+| Interact | `pick up the key`, `unlock door with it`, `light lamp`, `put key in chest` |
+| Check progress | `inventory`, `hint`, `undo`, `help` |
+| Come back later | `save camp`, `saves`, `load camp`, `replay`, `quit` |
+
+## Make your own
+
+Install the authoring CLI from this repository. The authoring tools use PyYAML. Built games use only Python's standard library.
 
 ```sh
 git clone https://github.com/betnbd/hollow-engine.git
 cd hollow-engine
-python3 hollow.py --detail 4
+uv tool install .
+hollow play the-hollow --detail 4
 ```
 
-Try `examine bell`, `pull cord` and `listen`. Press Space to finish the opening. The arrow keys recall previous commands. Type `replay` to start over or `quit` to leave.
+If you prefer pip, use `python3 -m venv .venv`, `source .venv/bin/activate` and `python3 -m pip install .` in the checkout. You can also run `python3 -m hollow_engine` from a checkout with PyYAML installed.
 
-Press **1–5** at an empty prompt to switch art styles without moving the camera or resetting the room.
-
-| Key | Style | How The Hollow draws the scene |
-| --- | --- | --- |
-| 1 | Mono | White ASCII outlines on black |
-| 2 | Ink | Colored line art |
-| 3 | Etching | Detailed ASCII with animated grass and fireflies |
-| 4 | Twilight | A pixel moon behind shaded Unicode ridges and ASCII trees |
-| 5 | Moonlight | Two vertically stacked color samples per cell using Unicode half blocks |
-
-For a smaller example, run `python3 -m examples.switchboard`. Type `toggle`, `east`, then `west`. The transmitter remembers the switch position when you change rooms. Its [source](examples/switchboard.py) is a good starting point for a new game.
-
-## Write a room
-
-Save this as `beacon.py` in the checkout and run `python3 beacon.py`. For a separate project, install the package in a virtual environment with `python3 -m pip install .` from this directory.
-
-```python
-from hollow_engine import Canvas, Game, Room, play
-
-
-def switch(game, command, now):
-    game.state["on"] = not game.state.get("on")
-    game.say("The beacon pulses." if game.state["on"] else "The light fades.")
-
-
-def draw(game, frame):
-    canvas = Canvas(frame)
-    x, y = frame.width // 2, frame.height // 2
-    if frame.elapsed >= 0.4:
-        lit = game.state.get("on") and int(frame.now * 2) % 2
-        canvas.text(x - 1, y, "(*)" if lit else "( )", (255, 190, 80))
-        canvas.text(x, y + 1, "|")
-    return canvas
-
-
-room = Room(
-    intro=((0, "A beacon stands on the pier."), (1, "Type SWITCH.")),
-    draw=draw,
-    actions={"switch": switch},
-)
-play(Game("Beacon", {"pier": room}))
+```sh
+hollow new my-adventure
+cd my-adventure
+hollow preview inlet --detail 4
 ```
 
-## How it fits together
+Edit `rooms/inlet.yaml` in another window. Change `dawn` to `dusk` or move the castle. The preview reloads on save, keeps the last working scene through a typo, and lets you play as you edit. Quit the preview with `q`.
 
-- [Game and Room](hollow_engine/game.py) handle timed introductions, commands, exits, inventory and per-session state. The first room in the mapping is the starting room. Revisits skip the opening. State lasts until replay or exit.
-- [Canvas and drawing tools](hollow_engine/drawing.py) support clipped text, sprites, color blending and half blocks. Each game decides how to interpret `frame.detail`. The five illustrations in the reference scene are hand-authored.
-- [The terminal host](hollow_engine/terminal.py) handles input, redraws changed lines and restores the terminal on exit. Use `frame.now` for continuous motion and `frame.elapsed` for skippable scene reveals.
-- [The Hollow](examples/the_hollow/) adds its own command vocabulary, bell animation and lighting. The engine package runs independently of both examples.
+```sh
+hollow assets
+hollow preview --asset fireplace --detail 5
+hollow check
+hollow play
+hollow build
+python3 dist/my-adventure.pyz
+```
 
-## Contributing
+`hollow new` starts from [Low Tide](examples/low_tide), a two-room signal-fire puzzle. Use `--example blank` for a single clean room or `--example the-hollow` for the complete bell adventure.
 
-This is an early Python API. Keep game-specific art and rules in examples. Use single-column glyphs and fit narration into four wrapped lines. Run the tests from the repository root.
+![Four terminal scenes from the examples, showing the inlet at dawn, a firelit room, a cedar chest and the underground lake.](docs/scenes.png)
+
+## Learn the engine
+
+- [Build a playable adventure](docs/guide.md) in two files, with a working solution you can test.
+- [Scene and asset guide](docs/art.md) covers all 47 built-in assets, custom sprites, animation, placement and lighting.
+- [Authoring reference](docs/reference.md) covers commands, projects, verbs, object state, saves and packaging.
+- [Python API](docs/python.md) shows how to bring your own renderer or drive a game without a terminal. Try `python3 -m examples.switchboard` for a small Python-only game.
+
+## Contribute
+
+Use Python 3.10 or newer. From a checkout with PyYAML installed, run the tests and both walkthroughs.
 
 ```sh
 python3 -m unittest discover -v
+python3 -m hollow_engine check examples/the_hollow
+python3 -m hollow_engine check examples/low_tide
 ```
 
-For visual changes, check a small and a large terminal, switch detail during an animation and try replay. Include the terminal size and a screenshot or recording in the pull request.
+For art changes, check the smallest terminal, a large terminal and a detail change in motion. The tests compare the clearing with the original camera and artwork at 140 points. Include the terminal size and an example frame when proposing a visual change.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Built games carry a copy of the engine license.

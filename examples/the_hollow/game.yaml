@@ -1,0 +1,28 @@
+schema: 1
+id: the-hollow
+title: The Hollow
+start: clearing
+flags:
+  echoed: false
+  answered: false
+  found_glass: false
+  sent: false
+
+# A complete, executable route for "hollow check".
+walkthrough:
+  - examine bell
+  - pull cord
+  - ring again
+  - north
+  - take key
+  - unlock door with key
+  - open door
+  - enter cottage
+  - read ledger
+  - take lamp
+  - light it
+  - down
+  - open chest
+  - take shell
+  - east
+  - answer

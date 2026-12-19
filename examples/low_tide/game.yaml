@@ -1,0 +1,9 @@
+schema: 1
+id: low-tide
+title: Low Tide
+start: inlet
+flags: {signal: false}
+walkthrough:
+  - take lantern
+  - east
+  - light beacon
