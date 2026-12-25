@@ -7,7 +7,7 @@ from pathlib import Path
 
 from hollow_engine import Adventure, Frame, ProjectError, compile_project, load_project
 from hollow_engine.author import Preview, Watcher, check, example_path, new_project
-from hollow_engine.storage import snapshot
+from hollow_engine.storage import SaveError, restore, snapshot
 
 
 def one_room(**fields):
@@ -20,6 +20,28 @@ def one_room(**fields):
 
 
 class SchemaTests(unittest.TestCase):
+    def test_deeply_nested_containers_and_indirect_cycles(self):
+        boxes = {
+            f"box{i}": {"container": True, "portable": True, "inside": f"box{i+1}"}
+            for i in range(1500)
+        }
+        boxes["box1500"] = {"container": True, "portable": True}
+        boxes["other"] = {"inside": "box1"}
+        data = one_room(objects=boxes)
+        game = Adventure(compile_project(data))
+        saved = snapshot(game)
+        restore(game, saved, 1)
+        self.assertEqual(snapshot(game), saved)
+
+        places = {**saved["places"], "box1500": "in:box1"}
+        with self.assertRaisesRegex(SaveError, "container"):
+            restore(game, {**saved, "places": places}, 2)
+        self.assertEqual(snapshot(game), saved)
+
+        boxes["box1500"]["inside"] = "box1"
+        with self.assertRaisesRegex(ProjectError, "containment cycle"):
+            compile_project(data)
+
     def test_invalid_project_fields(self):
         for overrides in (
             {"id": "../up"},
@@ -169,6 +191,8 @@ class DirectoryTests(unittest.TestCase):
         manifest = self.root / "game.yaml"
         for data in (
             "title: !!python/object:datetime.date {}",
+            "title: !!bool oops",
+            "title: !!timestamp oops",
             "rooms: [",
             "title: {x, y: [",
             "rooms: !!set {a: null}",

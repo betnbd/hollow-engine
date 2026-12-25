@@ -8,6 +8,13 @@ NIGHT = (18, 23, 35)
 
 def mix(a, b, k):
     k = min(1.0, max(0.0, k))
+    # Most blends are RGB tuples. Keep supporting arbitrary channel iterables.
+    if type(a) is tuple and type(b) is tuple and len(a) == len(b) == 3:
+        return (
+            round(a[0] + (b[0] - a[0]) * k),
+            round(a[1] + (b[1] - a[1]) * k),
+            round(a[2] + (b[2] - a[2]) * k),
+        )
     return tuple(round(i + (j - i) * k) for i, j in zip(a, b))
 
 

@@ -35,7 +35,7 @@ Switch styles at an empty prompt or type `detail 5`. The camera and game state s
 
 ## Make your own
 
-Install the authoring CLI from this repository. The authoring tools use PyYAML. Built games use only Python's standard library.
+Install the authoring CLI from this repository. The tools use PyYAML and automatically select its faster LibYAML parser when available. Built games use only Python's standard library.
 
 ```sh
 git clone https://github.com/betnbd/hollow-engine.git
@@ -64,6 +64,8 @@ python3 dist/my-adventure.pyz
 ```
 
 `hollow new` starts from [Low Tide](examples/low_tide), a two-room signal-fire puzzle. Use `--example blank` for a single clean room or `--example the-hollow` for the complete bell adventure.
+
+For larger projects, see how to [nest objects in containers](docs/reference.md#objects) and [keep player saves compatible](docs/reference.md#player-saves).
 
 ![Four terminal scenes from the examples, showing the inlet at dawn, a firelit room, a cedar chest and the underground lake.](docs/scenes.png)
 

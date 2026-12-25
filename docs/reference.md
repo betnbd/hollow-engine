@@ -106,7 +106,7 @@ objects:
 | `description` | A line or list of lines for `examine`. |
 | `portable` | Enables taking, dropping and putting the object into an open container. |
 | `container` | Enables storage and makes the object openable. Containers start closed. |
-| `inside` | The ID of a container in this room. A closed container conceals its contents. |
+| `inside` | The ID of a container in this room. A closed container conceals its contents. Containers can nest, but a container cannot hold itself, even indirectly. |
 | `open` | Sets the initial open state, including for a door without storage. |
 | `locked`, `key` | Initial lock state and the ID of a portable key for locking and unlocking. |
 | `lit` | Declaring this field enables lighting and extinguishing. Its value sets the initial state. |
@@ -181,7 +181,7 @@ See the [clearing's rules](../examples/the_hollow/rooms/clearing.yaml) for a tim
 
 Saves are JSON under `$XDG_DATA_HOME/hollow-engine/saves/GAME_ID`, defaulting to `~/.local/share/hollow-engine/saves/GAME_ID`. Set `HOLLOW_SAVE_DIR` to replace the parent of the game ID. A save remembers locations, inventory, visited rooms, flags, object states and completion. The art preference, transient motion, pending text and undo history belong to the current session.
 
-Loading validates the data before replacing the current world. Changing object IDs, flags or room IDs can make an old save incompatible. Keep stable IDs across compatible updates.
+Each slot can hold up to 1,000,000 bytes of UTF-8 JSON. If a save exceeds that limit, the previous file stays intact. Loading validates the data before replacing the current world. Changing object IDs, flags or room IDs can make an old save incompatible. Keep stable IDs across compatible updates.
 
 ## Distribution
 

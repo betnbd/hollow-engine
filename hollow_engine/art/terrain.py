@@ -192,7 +192,10 @@ def water(s, e):
     river = e.kind == "river"
     cx, bank = e.anchor(s.w, s.h, s.w // 2, round(s.h * (0.57 if river else 0.64)))
     t = e.clock(s.frame.now)
-    for y in range(bank, s.h):
+    c = "a4fff1" if e.lit else "8baccd"
+    base = rgb("139398" if e.lit else "365678")
+    highlight = rgb(c)
+    for y in range(max(0, bank), s.h):
         v = (y - bank) / max(1, s.h - bank)
         if s.frame.elapsed - e.start < v * 0.33:
             break
@@ -204,12 +207,12 @@ def water(s, e):
                 0.9 * x - 3.7 * y - 0.8 * t
             )
             stripe = exp(-abs(dx) / (s.w * 0.22)) * max(0, ripple) * 0.5
-            c = "a4fff1" if e.lit else "8baccd"
-            base = "139398" if e.lit else "365678"
             if s.pixels:
-                a = mix((6, 21, 44), rgb(base), 0.32 + 0.35 * (1 - v) + 0.15 * ripple)
-                s.pixel(x, y * 2, mix(a, rgb(c), stripe * (0.5 + 0.5 * grain(x, y))))
-                s.pixel(x, y * 2 + 1, mix(a, (10, 17, 36), 0.18 + 0.26 * grain(x, y)))
+                a = mix((6, 21, 44), base, 0.32 + 0.35 * (1 - v) + 0.15 * ripple)
+                noise = grain(x, y)
+                tint = mix(a, highlight, stripe * (0.5 + 0.5 * noise)) if stripe else a
+                s.pixel(x, y * 2, tint)
+                s.pixel(x, y * 2 + 1, mix(a, (10, 17, 36), 0.18 + 0.26 * noise))
             else:
                 ch = " "
                 if ripple > 1.24 or (stripe > 0.22 and not s.simple):
@@ -222,7 +225,7 @@ def water(s, e):
                     bytes(
                         mix(
                             (6, 21, 44),
-                            rgb(base),
+                            base,
                             0.32 + 0.25 * (1 - v) + 0.13 * ripple,
                         )
                     ).hex()

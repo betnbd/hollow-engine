@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar
 
@@ -13,6 +15,7 @@ from .schema import (
     ProjectError,
     References,
     boolean,
+    containment_cycle,
     identifier,
     lines,
     mapping,
@@ -191,13 +194,13 @@ def compile_project(data, *, root=None, sources=None):
         exits[key] = _check_exits(room, refs, at)
         plans[key] = compile_scene(room, refs, at)
 
-    for name in objects:
-        seen = set()
-        obj = name
-        while obj is not None:
-            require(obj not in seen, homes[name], f"containment cycle at {obj!r}")
-            seen.add(obj)
-            obj = objects[obj].get("inside")
+    parents = {k: obj["inside"] for k, obj in objects.items() if "inside" in obj}
+    if cycle := containment_cycle(parents):
+        room = homes[cycle]
+        at = sources.get(room, f"{source}.rooms.{room}")
+        raise ProjectError(
+            f"{at}.objects.{cycle}.inside: containment cycle at {cycle!r}"
+        )
     return Project(data, plans, objects, homes, exits, root)
 
 
@@ -210,7 +213,8 @@ def _unique(pairs):
     return result
 
 
-def _yaml(source):
+@lru_cache(maxsize=1)
+def _yaml_loader():
     # Compiled adventures never import PyYAML.
     try:
         import yaml
@@ -219,13 +223,15 @@ def _yaml(source):
             "reading YAML requires PyYAML. Install the engine or run 'python3 -m pip install PyYAML'"
         ) from exc
 
-    class Loader(yaml.SafeLoader):
+    base = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+    class Loader(base):
         # Keep 'on', 'off', 'yes', 'no' and dates usable as ordinary prose.
         yaml_implicit_resolvers: ClassVar = {
             k: [
                 pair for pair in values if not pair[0].endswith((":bool", ":timestamp"))
             ]
-            for k, values in yaml.SafeLoader.yaml_implicit_resolvers.items()
+            for k, values in base.yaml_implicit_resolvers.items()
         }
 
         def construct_mapping(self, node, deep=False):
@@ -237,15 +243,21 @@ def _yaml(source):
                     )
             return _unique(pairs)
 
-    import re
-
     Loader.add_implicit_resolver(
         "tag:yaml.org,2002:bool",
         re.compile(r"^(true|false)$", re.IGNORECASE),
         list("tTfF"),
     )
+    return yaml, Loader
+
+
+def _yaml(source):
+    yaml, loader = _yaml_loader()
     try:
-        return yaml.load(source, Loader=Loader)
+        return yaml.load(source, Loader=loader)
+    except (KeyError, AttributeError, OverflowError) as exc:
+        # PyYAML's explicit scalar tags can fail outside its YAMLError hierarchy.
+        raise ProjectError("invalid tagged YAML value") from exc
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         where = f"line {mark.line + 1}, column {mark.column + 1}: " if mark else ""

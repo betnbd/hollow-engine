@@ -47,7 +47,7 @@ class StorageTests(unittest.TestCase):
         g = self.game
         g.command("save", 70)
         original = snapshot(g)
-        for data in ("{", "null", "{}", "[1,2]", "A" * 1_000_001):
+        for data in ("{", "null", "{}", "[1,2]", "1" * 5000, "A" * 1_000_001):
             with self.subTest(data=data[:6]):
                 g.saves.path("quick").write_text(data)
                 g.command("load", 80)
@@ -64,6 +64,9 @@ class StorageTests(unittest.TestCase):
             {"game": "another"},
             {"visited": None},
             {"schema": 2},
+            {"schema": True},
+            {"schema": 1.0},
+            {"visited": ["cellar", "cellar"]},
             {"flags": {"new": True}},
             {"flags": []},
             {"inventory": ["door"]},
@@ -95,6 +98,18 @@ class StorageTests(unittest.TestCase):
                 self.game.saves.path(slot)
         self.game.command("save ../oops", 80)
         self.assertFalse((self.root / "oops.json").exists())
+
+    def test_oversized_save_keeps_the_previous_slot(self):
+        g = self.game
+        g.command("save", 60)
+        path = g.saves.path("quick")
+        before = path.read_bytes()
+        with patch("hollow_engine.storage.SAVE_LIMIT", len(before)):
+            self.assertEqual(g.saves.read("quick"), snapshot(g))
+            with self.assertRaisesRegex(SaveError, "too large"):
+                g.saves.write("quick", {**snapshot(g), "extra": True})
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_failed_replace_keeps_last_good_file(self):
         g = self.game

@@ -51,6 +51,12 @@ def horizon(w, h, scene):
                 cell = ("▀", samples[2 * y][x], samples[2 * y + 1][x])
             if mountains and far <= y < ground:
                 delays[y][x] = mountains.start
+            reveal = (
+                0.4 * y / h + 0.35 * x / w
+                if cell[0] == "▀"
+                else 0.57 + 0.61 * x / w + 0.35 * y / h
+            )
+            delays[y][x] = max(delays[y][x], reveal)
             row.append(cell)
         rows.append(row)
     return rows, delays
@@ -64,9 +70,9 @@ def illuminated(grid, layers, w, h, t, elapsed, scene):
     clouds = {(x, y): a for x, y, a in moving_clouds(Framing(w, h, scene), t, elapsed)}
     for y, materials in enumerate(layers):
         for x, material in enumerate(materials):
-            ch, shade = grid[y][x]
             if not isinstance(material, str):
                 continue
+            ch, shade = grid[y][x]
             clock = 0 if material.startswith("still_") else t
             material = material.removeprefix("still_")
             if material == "firefly" or (
@@ -97,11 +103,7 @@ def illuminated(grid, layers, w, h, t, elapsed, scene):
                     upper = mix(upper, (173, 193, 218), amount)
                 if amount := clouds.get((x, 2 * y + 1)):
                     bg = mix(bg, (173, 193, 218), amount)
-            if elapsed < delays[y][x] or elapsed < (
-                0.4 * y / h + 0.35 * x / w
-                if glyph == "▀"
-                else 0.57 + 0.61 * x / w + 0.35 * y / h
-            ):
+            if elapsed < delays[y][x]:
                 glyph, upper, bg = " ", NIGHT, NIGHT
             ink = bytes.fromhex(shade)
             if isinstance(layer, tuple):
@@ -163,6 +165,12 @@ def illuminated(grid, layers, w, h, t, elapsed, scene):
         yield encode(cells)
 
 
+@lru_cache(maxsize=256)
+def _ink_row(row):
+    """Reuse unchanged Ink and Etching rows across animation frames."""
+    return encode((ch, bytes.fromhex(shade), NIGHT) for ch, shade in row)
+
+
 def render(scene, frame, cues=None):
     """Yield ANSI rows. Cues map object IDs to the times of bell strikes."""
     level, w, h = frame.detail, frame.width, frame.height
@@ -181,4 +189,4 @@ def render(scene, frame, cues=None):
             yield color("ffffff") + "".join(ch for ch, _ in row)
     else:
         for row in grid:
-            yield encode((ch, bytes.fromhex(c), NIGHT) for ch, c in row)
+            yield _ink_row(tuple(row))

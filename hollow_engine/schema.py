@@ -102,6 +102,22 @@ def many(value):
     return value if isinstance(value, list) else [value]
 
 
+def containment_cycle(parents):
+    """Return an object in a cycle, or None. Walk each parent link only once."""
+    checked = set()
+    for key in parents:
+        if key in checked:
+            continue
+        chain = set()
+        while key in parents and key not in checked:
+            if key in chain:
+                return key
+            chain.add(key)
+            key = parents[key]
+        checked.update(chain)
+    return None
+
+
 @dataclass
 class References:
     rooms: dict
